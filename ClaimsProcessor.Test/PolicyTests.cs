@@ -65,4 +65,35 @@ public class PolicyTests
 
         actual.Should().BeEquivalentTo(expected);
     }
+
+    [Fact]
+    public void GivenPolicyEndDateOnClaimDate_WhenEvaluateClaim_ThenPolicyApproved()
+    {
+        var policy = new Policy("POL123")
+        {
+            StartDate = new DateOnly(2022, 1, 1),
+            EndDate = new DateOnly(2023, 1, 1),
+            CoveredIncidents = new List<IncidentType> { IncidentType.Theft },
+            Deductible = 100,
+            CoverageLimit = 10000
+        };
+
+        var claim = new Claim("POL123")
+        {
+            IncidentDate = new DateOnly(2023, 1, 1),
+            IncidentType = IncidentType.Theft,
+            ClaimAmount = 1000
+        };
+
+        var expected = new EvaluationResult
+        {
+            IsApproved = true,
+            Payout = 900,
+            ReasonCode = ReasonCode.Approved
+        };
+
+        var actual = policy.EvaluateClaim(claim);
+
+        actual.Should().BeEquivalentTo(expected);
+    }
 }
