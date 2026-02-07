@@ -10,6 +10,16 @@ public record Policy(string PolicyId)
 
     public EvaluationResult EvaluateClaim(Claim claim)
     {
+
+        if (!CoveredIncidents.Any())
+        {
+            return new EvaluationResult
+            {
+                IsApproved = false,
+                Payout = 0,
+                ReasonCode = ReasonCode.NotCovered
+            };
+        }
         if (IsPolicyActiveForClaimDate(claim.IncidentDate))
         {
             return new EvaluationResult
