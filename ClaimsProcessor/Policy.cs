@@ -11,7 +11,7 @@ public record Policy(string PolicyId)
     public EvaluationResult EvaluateClaim(Claim claim)
     {
 
-        if (!CoveredIncidents.Any(covered => covered == claim.IncidentType))
+        if (!IsClaimCoveredByPolicy(claim))
         {
             return new EvaluationResult
             {
@@ -20,22 +20,26 @@ public record Policy(string PolicyId)
                 ReasonCode = ReasonCode.NotCovered
             };
         }
-        if (IsPolicyActiveForClaimDate(claim.IncidentDate))
+
+        if (!IsPolicyActiveForClaimDate(claim.IncidentDate))
         {
             return new EvaluationResult
             {
-                IsApproved = true,
-                Payout = claim.ClaimAmount - Deductible,
-                ReasonCode = ReasonCode.Approved
+                IsApproved = false,
+                Payout = 0,
+                ReasonCode = ReasonCode.PolicyInactive
             };
         }
+
         return new EvaluationResult
         {
-            IsApproved = false,
-            Payout = 0,
-            ReasonCode = ReasonCode.PolicyInactive
+            IsApproved = true,
+            Payout = claim.ClaimAmount - Deductible,
+            ReasonCode = ReasonCode.Approved
         };
     }
 
     private bool IsPolicyActiveForClaimDate(DateOnly claimDate) => claimDate >= StartDate && claimDate <= EndDate;
+
+    private bool IsClaimCoveredByPolicy(Claim claim) => CoveredIncidents.Contains(claim.IncidentType);
 }
