@@ -31,13 +31,25 @@ public record Policy(string PolicyId)
             };
         }
 
+        var payout = CalculatePayout(claim);
+
+        if (payout == 0)
+            return new EvaluationResult
+            {
+                IsApproved = true,
+                Payout = 0,
+                ReasonCode = ReasonCode.ZeroPayout
+            };
+
         return new EvaluationResult
         {
             IsApproved = true,
-            Payout = Math.Min(claim.ClaimAmount - Deductible, CoverageLimit),
+            Payout = payout,
             ReasonCode = ReasonCode.Approved
         };
     }
+
+    private decimal CalculatePayout(Claim claim) => Math.Min(claim.ClaimAmount - Deductible, CoverageLimit);
 
     private bool IsPolicyActiveForClaimDate(DateOnly claimDate) => claimDate >= StartDate && claimDate <= EndDate;
 
