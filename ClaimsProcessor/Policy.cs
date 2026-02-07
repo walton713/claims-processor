@@ -49,7 +49,11 @@ public record Policy(string PolicyId)
         };
     }
 
-    private decimal CalculatePayout(Claim claim) => Math.Min(claim.ClaimAmount - Deductible, CoverageLimit);
+    private decimal CalculatePayout(Claim claim)
+    {
+        var claimAmountMinusDeductible = Math.Max(0, claim.ClaimAmount - Deductible);
+        return Math.Min(claimAmountMinusDeductible, CoverageLimit);
+    }
 
     private bool IsPolicyActiveForClaimDate(DateOnly claimDate) => claimDate >= StartDate && claimDate <= EndDate;
 
