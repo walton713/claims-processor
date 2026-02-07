@@ -220,4 +220,28 @@ public class PolicyTests
 
         actual.Should().BeEquivalentTo(expected);
     }
+
+    [Fact]
+    public void GivenClaimAmountLessThanDeductible_WhenEvaluateClaim_ThenZeroPayout()
+    {
+        _policy.CoverageLimit = 1000;
+
+        var claim = new Claim("POL123")
+        {
+            IncidentDate = new DateOnly(2022, 2, 1),
+            IncidentType = IncidentType.Theft,
+            ClaimAmount = 50
+        };
+
+        var expected = new EvaluationResult
+        {
+            IsApproved = true,
+            Payout = 0,
+            ReasonCode = ReasonCode.ZeroPayout
+        };
+
+        var actual = _policy.EvaluateClaim(claim);
+
+        actual.Should().BeEquivalentTo(expected);
+    }
 }
