@@ -198,7 +198,7 @@ public class PolicyTests
             EndDate = new DateOnly(2023, 1, 1),
             Deductible = 100,
             CoverageLimit = 10000,
-            CoveredIncidents = new List<IncidentType> { IncidentType.Theft }
+            CoveredIncidents = new List<IncidentType> { IncidentType.Theft, IncidentType.Accident }
         };
 
         var claim = new Claim("POL123")

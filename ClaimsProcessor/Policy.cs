@@ -11,7 +11,7 @@ public record Policy(string PolicyId)
     public EvaluationResult EvaluateClaim(Claim claim)
     {
 
-        if (!CoveredIncidents.Any())
+        if (!CoveredIncidents.Any(covered => covered == claim.IncidentType))
         {
             return new EvaluationResult
             {
