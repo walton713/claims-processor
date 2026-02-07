@@ -34,7 +34,7 @@ public record Policy(string PolicyId)
         return new EvaluationResult
         {
             IsApproved = true,
-            Payout = claim.ClaimAmount - Deductible,
+            Payout = Math.Min(claim.ClaimAmount - Deductible, CoverageLimit),
             ReasonCode = ReasonCode.Approved
         };
     }
