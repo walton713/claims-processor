@@ -10,7 +10,7 @@ public record Policy(string PolicyId)
 
     public EvaluationResult EvaluateClaim(Claim claim)
     {
-        if (claim. IncidentDate >= StartDate && claim.IncidentDate <= EndDate)
+        if (IsPolicyActiveForClaimDate(claim.IncidentDate))
         {
             return new EvaluationResult
             {
@@ -26,4 +26,6 @@ public record Policy(string PolicyId)
             ReasonCode = ReasonCode.PolicyInactive
         };
     }
+
+    private bool IsPolicyActiveForClaimDate(DateOnly claimDate) => claimDate >= StartDate && claimDate <= EndDate;
 }
