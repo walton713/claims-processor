@@ -4,18 +4,20 @@ namespace ClaimsProcessor.Test;
 
 public class PolicyTests
 {
+    private Policy _policy = new Policy("POL123");
+
+    public PolicyTests()
+    {
+        _policy.StartDate = new DateOnly(2022, 1, 1);
+        _policy.EndDate = new DateOnly(2023, 1, 1);
+        _policy.Deductible = 100;
+        _policy.CoverageLimit = 10000;
+        _policy.CoveredIncidents = new List<IncidentType> { IncidentType.Theft };
+    }
+
     [Fact]
     public void GivenPolicyEndDateBeforeClaimDate_WhenEvaluateClaim_ThenPolicyInactive()
     {
-        var policy = new Policy("POL123")
-        {
-            StartDate = new DateOnly(2022, 1, 1),
-            EndDate = new DateOnly(2023, 1, 1),
-            CoveredIncidents = new List<IncidentType> { IncidentType.Theft },
-            Deductible = 100,
-            CoverageLimit = 10000
-        };
-
         var claim = new Claim("POL123")
         {
             IncidentDate = new DateOnly(2023, 1, 2),
@@ -30,7 +32,7 @@ public class PolicyTests
             ReasonCode = ReasonCode.PolicyInactive
         };
 
-        var actual = policy.EvaluateClaim(claim);
+        var actual = _policy.EvaluateClaim(claim);
 
         actual.Should().BeEquivalentTo(expected);
     }
@@ -38,15 +40,6 @@ public class PolicyTests
     [Fact]
     public void GivenPolicyEndDateAfterClaimDate_WhenEvaluateClaim_ThenClaimApproved()
     {
-        var policy = new Policy("POL123")
-        {
-            StartDate = new DateOnly(2022, 1, 1),
-            EndDate = new DateOnly(2023, 1, 1),
-            CoveredIncidents = new List<IncidentType> { IncidentType.Theft },
-            Deductible = 100,
-            CoverageLimit = 10000
-        };
-
         var claim = new Claim("POL123")
         {
             IncidentDate = new DateOnly(2022, 12, 31),
@@ -61,7 +54,7 @@ public class PolicyTests
             ReasonCode = ReasonCode.Approved
         };
 
-        var actual = policy.EvaluateClaim(claim);
+        var actual = _policy.EvaluateClaim(claim);
 
         actual.Should().BeEquivalentTo(expected);
     }
@@ -69,15 +62,6 @@ public class PolicyTests
     [Fact]
     public void GivenPolicyEndDateOnClaimDate_WhenEvaluateClaim_ThenClaimApproved()
     {
-        var policy = new Policy("POL123")
-        {
-            StartDate = new DateOnly(2022, 1, 1),
-            EndDate = new DateOnly(2023, 1, 1),
-            CoveredIncidents = new List<IncidentType> { IncidentType.Theft },
-            Deductible = 100,
-            CoverageLimit = 10000
-        };
-
         var claim = new Claim("POL123")
         {
             IncidentDate = new DateOnly(2023, 1, 1),
@@ -92,7 +76,7 @@ public class PolicyTests
             ReasonCode = ReasonCode.Approved
         };
 
-        var actual = policy.EvaluateClaim(claim);
+        var actual = _policy.EvaluateClaim(claim);
 
         actual.Should().BeEquivalentTo(expected);
     }
@@ -100,15 +84,6 @@ public class PolicyTests
     [Fact]
     public void GivenPolicyStartDateAfterClaimDate_WhenEvaluateClaim_ThenPolicyInactive()
     {
-        var policy = new Policy("POL123")
-        {
-            StartDate = new DateOnly(2022, 1, 1),
-            EndDate = new DateOnly(2023, 1, 1),
-            CoveredIncidents = new List<IncidentType> { IncidentType.Theft },
-            Deductible = 100,
-            CoverageLimit = 10000
-        };
-
         var claim = new Claim("POL123")
         {
             IncidentDate = new DateOnly(2021, 12, 31),
@@ -123,7 +98,7 @@ public class PolicyTests
             ReasonCode = ReasonCode.PolicyInactive
         };
 
-        var actual = policy.EvaluateClaim(claim);
+        var actual = _policy.EvaluateClaim(claim);
 
         actual.Should().BeEquivalentTo(expected);
     }
@@ -131,15 +106,6 @@ public class PolicyTests
     [Fact]
     public void GivenPolicyStartDateOnClaimDate_WhenEvaluateClaim_ThenClaimApproved()
     {
-        var policy = new Policy("POL123")
-        {
-            StartDate = new DateOnly(2022, 1, 1),
-            EndDate = new DateOnly(2023, 1, 1),
-            CoveredIncidents = new List<IncidentType> { IncidentType.Theft },
-            Deductible = 100,
-            CoverageLimit = 10000
-        };
-
         var claim = new Claim("POL123")
         {
             IncidentDate = new DateOnly(2022, 1, 1),
@@ -154,7 +120,7 @@ public class PolicyTests
             ReasonCode = ReasonCode.Approved
         };
 
-        var actual = policy.EvaluateClaim(claim);
+        var actual = _policy.EvaluateClaim(claim);
 
         actual.Should().BeEquivalentTo(expected);
     }
@@ -162,13 +128,7 @@ public class PolicyTests
     [Fact]
     public void GivenPolicyHasNoCoveredIncidents_WhenEvaluateClaim_ThenClaimNotCovered()
     {
-        var policy = new Policy("POL123")
-        {
-            StartDate = new DateOnly(2022, 1, 1),
-            EndDate = new DateOnly(2023, 1, 1),
-            Deductible = 100,
-            CoverageLimit = 10000
-        };
+        _policy.CoveredIncidents = new List<IncidentType>();
 
         var claim = new Claim("POL123")
         {
@@ -184,7 +144,7 @@ public class PolicyTests
             ReasonCode = ReasonCode.NotCovered
         };
 
-        var actual = policy.EvaluateClaim(claim);
+        var actual = _policy.EvaluateClaim(claim);
 
         actual.Should().BeEquivalentTo(expected);
     }
@@ -192,14 +152,7 @@ public class PolicyTests
     [Fact]
     public void GivenClaimIncidentNotInCoveredIncidents_WhenEvaluateClaim_ThenClaimNotCovered()
     {
-        var policy = new Policy("POL123")
-        {
-            StartDate = new DateOnly(2022, 1, 1),
-            EndDate = new DateOnly(2023, 1, 1),
-            Deductible = 100,
-            CoverageLimit = 10000,
-            CoveredIncidents = new List<IncidentType> { IncidentType.Theft, IncidentType.Accident }
-        };
+        _policy.CoveredIncidents = new List<IncidentType> { IncidentType.Theft, IncidentType.Accident };
 
         var claim = new Claim("POL123")
         {
@@ -215,7 +168,7 @@ public class PolicyTests
             ReasonCode = ReasonCode.NotCovered
         };
 
-        var actual = policy.EvaluateClaim(claim);
+        var actual = _policy.EvaluateClaim(claim);
 
         actual.Should().BeEquivalentTo(expected);
     }
