@@ -98,7 +98,7 @@ public class PolicyTests
     }
 
     [Fact]
-    public void GivenPolicyBeginDateAfterClaimDate_WhenEvaluateClaim_ThenPolicyInactive()
+    public void GivenPolicyStartDateAfterClaimDate_WhenEvaluateClaim_ThenPolicyInactive()
     {
         var policy = new Policy("POL123")
         {

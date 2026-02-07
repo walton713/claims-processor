@@ -10,7 +10,7 @@ public record Policy(string PolicyId)
 
     public EvaluationResult EvaluateClaim(Claim claim)
     {
-        if (claim.IncidentDate <= EndDate)
+        if (claim. IncidentDate > StartDate && claim.IncidentDate <= EndDate)
         {
             return new EvaluationResult
             {
