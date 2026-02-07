@@ -10,6 +10,11 @@ public record Policy(string PolicyId)
 
     public EvaluationResult EvaluateClaim(Claim claim)
     {
-        throw new NotImplementedException();
+        return new EvaluationResult
+        {
+            IsApproved = false,
+            Payout = 0,
+            ReasonCode = ReasonCode.PolicyInactive
+        };
     }
 }
