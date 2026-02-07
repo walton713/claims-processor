@@ -10,6 +10,15 @@ public record Policy(string PolicyId)
 
     public EvaluationResult EvaluateClaim(Claim claim)
     {
+        if (claim.IncidentDate < EndDate)
+        {
+            return new EvaluationResult
+            {
+                IsApproved = true,
+                Payout = claim.ClaimAmount - Deductible,
+                ReasonCode = ReasonCode.Approved
+            };
+        }
         return new EvaluationResult
         {
             IsApproved = false,
