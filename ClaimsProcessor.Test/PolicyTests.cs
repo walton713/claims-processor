@@ -172,4 +172,28 @@ public class PolicyTests
 
         actual.Should().BeEquivalentTo(expected);
     }
+
+    [Fact]
+    public void GivenClaimAmountExceedsCoverageLimit_WhenEvaluateClaim_ThenCoverageLimitCovered()
+    {
+        _policy.CoverageLimit = 1000;
+
+        var claim = new Claim("POL123")
+        {
+            IncidentDate = new DateOnly(2022, 2, 1),
+            IncidentType = IncidentType.Theft,
+            ClaimAmount = 2000
+        };
+
+        var expected = new EvaluationResult
+        {
+            IsApproved = true,
+            Payout = 1000,
+            ReasonCode = ReasonCode.Approved
+        };
+
+        var actual = _policy.EvaluateClaim(claim);
+
+        actual.Should().BeEquivalentTo(expected);
+    }
 }
