@@ -12,41 +12,17 @@ public record Policy(string PolicyId)
     {
 
         if (!IsClaimCoveredByPolicy(claim))
-        {
-            return new EvaluationResult
-            {
-                IsApproved = false,
-                Payout = 0,
-                ReasonCode = ReasonCode.NotCovered
-            };
-        }
+            return new NotCoveredResult();
 
         if (!IsPolicyActiveForClaimDate(claim.IncidentDate))
-        {
-            return new EvaluationResult
-            {
-                IsApproved = false,
-                Payout = 0,
-                ReasonCode = ReasonCode.PolicyInactive
-            };
-        }
+            return new PolicyInactiveResult();
 
         var payout = CalculatePayout(claim);
 
         if (payout == 0)
-            return new EvaluationResult
-            {
-                IsApproved = true,
-                Payout = 0,
-                ReasonCode = ReasonCode.ZeroPayout
-            };
+            return new ZeroPayoutResult();
 
-        return new EvaluationResult
-        {
-            IsApproved = true,
-            Payout = payout,
-            ReasonCode = ReasonCode.Approved
-        };
+        return new ApprovedResult(payout);
     }
 
     private decimal CalculatePayout(Claim claim)
