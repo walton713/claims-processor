@@ -36,7 +36,7 @@ public class PolicyTests
     }
 
     [Fact]
-    public void GivenPolicyEndDateAfterClaimDate_WhenEvaluateClaim_ThenPolicyApproved()
+    public void GivenPolicyEndDateAfterClaimDate_WhenEvaluateClaim_ThenClaimApproved()
     {
         var policy = new Policy("POL123")
         {
@@ -67,7 +67,7 @@ public class PolicyTests
     }
 
     [Fact]
-    public void GivenPolicyEndDateOnClaimDate_WhenEvaluateClaim_ThenPolicyApproved()
+    public void GivenPolicyEndDateOnClaimDate_WhenEvaluateClaim_ThenClaimApproved()
     {
         var policy = new Policy("POL123")
         {
@@ -129,7 +129,7 @@ public class PolicyTests
     }
 
     [Fact]
-    public void GivenPolicyStartDateOnClaimDate_WhenEvaluateClaim_ThenPolicyInactive()
+    public void GivenPolicyStartDateOnClaimDate_WhenEvaluateClaim_ThenClaimApproved()
     {
         var policy = new Policy("POL123")
         {
@@ -152,6 +152,36 @@ public class PolicyTests
             IsApproved = true,
             Payout = 900,
             ReasonCode = ReasonCode.Approved
+        };
+
+        var actual = policy.EvaluateClaim(claim);
+
+        actual.Should().BeEquivalentTo(expected);
+    }
+
+    [Fact]
+    public void GivenPolicyHasNoCoveredIncidents_WhenEvaluateClaim_ThenClaimNotCovered()
+    {
+        var policy = new Policy("POL123")
+        {
+            StartDate = new DateOnly(2022, 1, 1),
+            EndDate = new DateOnly(2023, 1, 1),
+            Deductible = 100,
+            CoverageLimit = 10000
+        };
+
+        var claim = new Claim("POL123")
+        {
+            IncidentDate = new DateOnly(2022, 2, 1),
+            IncidentType = IncidentType.Theft,
+            ClaimAmount = 1000
+        };
+
+        var expected = new EvaluationResult
+        {
+            IsApproved = false,
+            Payout = 0,
+            ReasonCode = ReasonCode.NotCovered
         };
 
         var actual = policy.EvaluateClaim(claim);
